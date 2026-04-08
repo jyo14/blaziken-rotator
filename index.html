@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Blaziken — Six designs. One every day.</title>
+<meta name="description" content="Six interpretations of one brand. A different design every day." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --fg:#f1f1ef;
+    --muted:#8a8a86;
+    --line:rgba(241,241,239,.12);
+    --accent:#5cc26b;
+    --accent-soft:rgba(92,194,107,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    background:var(--bg);color:var(--fg);
+    font-family:"Geist",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent);color:#000}
+  a{color:inherit;text-decoration:none}
+
+  /* ── HUD bar ───────────────────────────────── */
+  .hud{
+    position:fixed;top:0;left:0;right:0;z-index:30;
+    display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;
+    padding:22px 32px;
+    font-family:"Geist Mono",monospace;
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:#888;
+    border-bottom:1px solid var(--line);
+    background:rgba(10,10,10,.6);
+    backdrop-filter:blur(10px);
+  }
+  .hud .l,.hud .c,.hud .r{display:flex;align-items:center;gap:14px}
+  .hud .c{justify-content:center}
+  .hud .r{justify-content:flex-end}
+  .hud .brand{
+    color:#fff;font-weight:600;letter-spacing:.06em;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .hud .brand svg{width:18px;height:18px}
+  .hud .live{display:inline-flex;align-items:center;gap:8px;color:#bbb}
+  .hud .live::before{
+    content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(92,194,107,.05)}}
+
+  /* ── Hero ──────────────────────────────────── */
+  .hero{
+    min-height:100vh;
+    padding:140px 40px 80px;
+    display:flex;flex-direction:column;justify-content:center;
+    max-width:1500px;margin:0 auto;
+  }
+  .eyebrow{
+    font-family:"Geist Mono",monospace;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:#888;margin-bottom:32px;
+    display:inline-flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:32px;height:1px;background:#666}
+
+  h1{
+    font-family:"Geist",sans-serif;
+    font-size:clamp(48px,8vw,148px);
+    font-weight:500;letter-spacing:-.04em;line-height:.92;
+    margin-bottom:48px;
+    max-width:14ch;
+  }
+  h1 em{
+    font-family:"Instrument Serif",serif;
+    font-style:italic;font-weight:400;
+    color:var(--accent);
+  }
+
+  .lede{
+    font-size:18px;line-height:1.55;color:#999;
+    max-width:52ch;margin-bottom:64px;
+  }
+
+  /* ── Today's pick card ─────────────────────── */
+  .today{
+    display:grid;grid-template-columns:1fr 1.4fr;
+    gap:60px;align-items:center;
+    padding:48px;
+    border:1px solid var(--line);
+    background:linear-gradient(135deg, rgba(255,255,255,.025), rgba(255,255,255,0));
+    border-radius:6px;
+    position:relative;
+    overflow:hidden;
+  }
+  .today::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(60% 80% at 0% 50%, var(--accent-soft), transparent 60%);
+    pointer-events:none;
+  }
+  .today .meta{
+    position:relative;z-index:1;
+    font-family:"Geist Mono",monospace;
+    font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:#888;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .today .meta strong{color:var(--accent);font-weight:500}
+  .today .body{position:relative;z-index:1}
+  .today .body h2{
+    font-family:"Geist",sans-serif;
+    font-size:clamp(40px,5.4vw,84px);
+    font-weight:500;letter-spacing:-.03em;line-height:1;
+    margin-bottom:18px;
+  }
+  .today .body p{
+    font-size:15px;line-height:1.55;color:#999;
+    margin-bottom:32px;max-width:48ch;
+  }
+  .today .body .visit{
+    display:inline-flex;align-items:center;gap:14px;
+    padding:18px 30px;border-radius:999px;
+    background:transparent;color:#f1f1ef;
+    border:1px solid rgba(255,255,255,.25);
+    font-family:"Geist",sans-serif;font-size:15px;font-weight:500;
+    cursor:pointer;
+    position:relative;overflow:hidden;isolation:isolate;
+    transition:color .4s,border-color .4s;
+  }
+  .today .body .visit::before{
+    content:"";position:absolute;inset:0;
+    background:var(--accent);
+    transform:translateX(-101%);
+    transition:transform .55s cubic-bezier(.65,0,.35,1);
+    z-index:-1;
+  }
+  .today .body .visit:hover::before{transform:translateX(0)}
+  .today .body .visit:hover{color:#000;border-color:var(--accent)}
+  .today .body .visit svg{transition:transform .4s}
+  .today .body .visit:hover svg{transform:translateX(6px)}
+
+  /* ── Vault grid ────────────────────────────── */
+  .vault{
+    padding:120px 40px 60px;
+    max-width:1500px;margin:0 auto;
+  }
+  .vault h3{
+    font-family:"Geist",sans-serif;
+    font-size:clamp(32px,4vw,56px);
+    font-weight:500;letter-spacing:-.025em;line-height:1;
+    margin-bottom:14px;
+  }
+  .vault h3 em{
+    font-family:"Instrument Serif",serif;
+    font-style:italic;font-weight:400;
+    color:var(--accent);
+  }
+  .vault .vault-sub{
+    color:#888;font-size:14px;margin-bottom:56px;
+    max-width:48ch;
+  }
+  .vault-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .v-card{
+    background:#0a0a0a;
+    padding:36px 32px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    min-height:260px;
+    transition:background .35s;
+    position:relative;
+    overflow:hidden;
+  }
+  .v-card:hover{background:#131313}
+  .v-card .top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    font-family:"Geist Mono",monospace;
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:#666;
+  }
+  .v-card .top .day{color:#999}
+  .v-card .top .badge{
+    display:none;
+    padding:4px 10px;border:1px solid var(--accent);
+    color:var(--accent);border-radius:999px;
+  }
+  .v-card.is-today .top .badge{display:inline-block}
+  .v-card.is-today{background:#0e0e0e}
+  .v-card.is-today::after{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;
+    background:var(--accent);
+  }
+  .v-card .name{
+    font-family:"Geist",sans-serif;
+    font-size:28px;font-weight:500;letter-spacing:-.02em;
+    color:#f1f1ef;
+    margin:24px 0 8px;
+  }
+  .v-card .name em{
+    font-family:"Instrument Serif",serif;
+    font-style:italic;font-weight:400;color:var(--accent);
+  }
+  .v-card .desc{
+    font-size:13px;line-height:1.5;color:#888;
+    max-width:32ch;margin-bottom:24px;
+  }
+  .v-card .arrow{
+    align-self:flex-start;
+    font-family:"Geist Mono",monospace;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:#aaa;
+    display:inline-flex;align-items:center;gap:10px;
+    transition:color .25s,transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .v-card:hover .arrow{color:#fff;transform:translateX(6px)}
+
+  /* ── Footer ────────────────────────────────── */
+  footer{
+    margin-top:80px;
+    padding:48px 40px 40px;
+    border-top:1px solid var(--line);
+    max-width:1500px;margin-left:auto;margin-right:auto;
+  }
+  footer .row{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:24px;
+  }
+  footer .mark{
+    display:flex;align-items:center;gap:14px;
+    font-family:"Geist",sans-serif;font-weight:700;font-size:24px;letter-spacing:.04em;
+  }
+  footer .mark svg{width:28px;height:28px}
+  footer .meta{
+    text-align:right;
+    font-family:"Geist Mono",monospace;font-size:10px;
+    letter-spacing:.16em;text-transform:uppercase;color:#666;line-height:1.7;
+  }
+  footer .meta a{color:#aaa;border-bottom:1px solid #444;transition:border-color .2s}
+  footer .meta a:hover{border-color:var(--accent)}
+
+  @media (max-width:900px){
+    .hud{grid-template-columns:1fr 1fr}
+    .hud .c{display:none}
+    .today{grid-template-columns:1fr;padding:36px 28px;gap:36px}
+    .vault-grid{grid-template-columns:1fr 1fr}
+    h1{font-size:48px}
+    footer .row{flex-direction:column;align-items:flex-start}
+    footer .meta{text-align:left}
+  }
+  @media (max-width:560px){
+    .hero{padding:110px 24px 60px}
+    .vault{padding:80px 24px 40px}
+    .vault-grid{grid-template-columns:1fr}
+    h1{font-size:40px}
+  }
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<header class="hud">
+  <div class="l">
+    <span class="brand">
+      <svg viewBox="0 0 45 45" fill="currentColor"><path d="M5.1535 40.696C4.20556 40.696 3.43566 39.7319 3.43566 38.5449V6.45305C3.43566 5.26607 4.20556 4.30203 5.1535 4.30203C6.10144 4.30203 6.87132 3.33801 6.87132 2.15102C6.87132 0.964036 6.10144 0 5.1535 0C4.20556 0 3.43566 0.964036 3.43566 2.15102C3.43566 3.33801 2.66578 4.30203 1.71783 4.30203C0.769891 4.30203 0 5.26607 0 6.45305V38.547C0 39.734 0.769891 40.6981 1.71783 40.6981C2.66578 40.6981 3.43566 41.6619 3.43566 42.8489C3.43566 44.0359 4.20556 45 5.1535 45C6.10144 45 6.87132 44.0359 6.87132 42.8489C6.87132 41.6619 6.10144 40.6981 5.1535 40.6981V40.696Z"/><path d="M39.8465 4.30203C40.7945 4.30203 41.5642 5.26607 41.5642 6.45305V38.547C41.5642 39.734 40.7945 40.6981 39.8465 40.6981C38.8985 40.6981 38.1286 41.6619 38.1286 42.8489C38.1286 44.0359 38.8985 45 39.8465 45C40.7945 45 41.5642 44.0359 41.5642 42.8489C41.5642 41.6619 42.3341 40.6981 43.2821 40.6981C44.2301 40.6981 45 39.734 45 38.547V6.45305C45 5.26607 44.2301 4.30203 43.2821 4.30203C42.3341 4.30203 41.5642 3.33801 41.5642 2.15102C41.5642 0.964036 40.7945 0 39.8465 0C38.8985 0 38.1286 0.964036 38.1286 2.15102C38.1286 3.33801 38.8985 4.30203 39.8465 4.30203Z"/><path d="M13.5448 36.6394V8.3584H25.4115C29.457 8.3584 32.1195 10.8913 32.1195 15.3647C32.1195 18.616 30.6705 21.0643 27.5677 21.6546V21.9086C31.0397 22.6249 32.8267 25.2011 32.8267 28.8303C32.8267 33.7267 30.062 36.6394 25.7476 36.6394H13.5448ZM15.9386 20.6824H25.0074C28.0754 20.6824 29.7273 19.163 29.7273 15.9117C29.7273 12.6604 28.2783 11.0998 25.2102 11.0998H15.9386V20.6824ZM15.9386 33.896H25.5466C28.7497 33.896 30.4016 32.2508 30.4016 28.5349C30.4016 24.8192 28.6822 23.2586 25.5466 23.2586H15.9386V33.896Z"/></svg>
+      BLAZIKEN
+    </span>
+    <span>/ROTATOR</span>
+  </div>
+  <div class="c"><span id="hudClock">--:--:--</span></div>
+  <div class="r">
+    <span class="live">SYS · ONLINE</span>
+    <span>·</span>
+    <span id="hudDay">DAY 1 / 6</span>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="eyebrow">A daily design experiment</div>
+  <h1>Six designs.<br/>One <em>every</em> day.</h1>
+  <p class="lede">
+    The same brand, six different interpretations — typography, colour, motion, voice, all reimagined.
+    Every day at midnight, the front door changes. Today's design is featured below; the rest live in the vault.
+  </p>
+
+  <!-- Today's pick -->
+  <div class="today" id="today">
+    <div class="meta">
+      <span>Today</span>
+      <span><strong id="todayDay">— —</strong></span>
+      <span id="todayIndex">— / 6</span>
+    </div>
+    <div class="body">
+      <h2 id="todayName">Loading…</h2>
+      <p id="todayDesc">Today's interpretation of Blaziken.</p>
+      <a class="visit" id="todayLink" href="#">
+        <span>Visit today's design</span>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 9h15M10 3l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Vault -->
+<section class="vault" id="vault">
+  <h3>The <em>vault</em>.</h3>
+  <p class="vault-sub">All six interpretations, anytime. Browse them out of rotation.</p>
+  <div class="vault-grid" id="vaultGrid"></div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="row">
+    <a href="#" class="mark">
+      <svg viewBox="0 0 45 45" fill="currentColor"><path d="M5.1535 40.696C4.20556 40.696 3.43566 39.7319 3.43566 38.5449V6.45305C3.43566 5.26607 4.20556 4.30203 5.1535 4.30203C6.10144 4.30203 6.87132 3.33801 6.87132 2.15102C6.87132 0.964036 6.10144 0 5.1535 0C4.20556 0 3.43566 0.964036 3.43566 2.15102C3.43566 3.33801 2.66578 4.30203 1.71783 4.30203C0.769891 4.30203 0 5.26607 0 6.45305V38.547C0 39.734 0.769891 40.6981 1.71783 40.6981C2.66578 40.6981 3.43566 41.6619 3.43566 42.8489C3.43566 44.0359 4.20556 45 5.1535 45C6.10144 45 6.87132 44.0359 6.87132 42.8489C6.87132 41.6619 6.10144 40.6981 5.1535 40.6981V40.696Z"/><path d="M39.8465 4.30203C40.7945 4.30203 41.5642 5.26607 41.5642 6.45305V38.547C41.5642 39.734 40.7945 40.6981 39.8465 40.6981C38.8985 40.6981 38.1286 41.6619 38.1286 42.8489C38.1286 44.0359 38.8985 45 39.8465 45C40.7945 45 41.5642 44.0359 41.5642 42.8489C41.5642 41.6619 42.3341 40.6981 43.2821 40.6981C44.2301 40.6981 45 39.734 45 38.547V6.45305C45 5.26607 44.2301 4.30203 43.2821 4.30203C42.3341 4.30203 41.5642 3.33801 41.5642 2.15102C41.5642 0.964036 40.7945 0 39.8465 0C38.8985 0 38.1286 0.964036 38.1286 2.15102C38.1286 3.33801 38.8985 4.30203 39.8465 4.30203Z"/><path d="M13.5448 36.6394V8.3584H25.4115C29.457 8.3584 32.1195 10.8913 32.1195 15.3647C32.1195 18.616 30.6705 21.0643 27.5677 21.6546V21.9086C31.0397 22.6249 32.8267 25.2011 32.8267 28.8303C32.8267 33.7267 30.062 36.6394 25.7476 36.6394H13.5448ZM15.9386 20.6824H25.0074C28.0754 20.6824 29.7273 19.163 29.7273 15.9117C29.7273 12.6604 28.2783 11.0998 25.2102 11.0998H15.9386V20.6824ZM15.9386 33.896H25.5466C28.7497 33.896 30.4016 32.2508 30.4016 28.5349C30.4016 24.8192 28.6822 23.2586 25.5466 23.2586H15.9386V33.896Z"/></svg>
+      BLAZIKEN
+    </a>
+    <div class="meta">
+      © 2026 Blaziken Technologies<br/>
+      A daily design rotation · v1.0<br/>
+      Source: <a href="https://github.com/jyo14/blaziken-rotator" target="_blank">github.com/jyo14/blaziken-rotator</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Variants ────────────────────────────────────────
+// Order = rotation order (Sun=0 → Sat=6, mod 6).
+// Edit names/descriptions freely; URLs are deployed Pages.
+const VARIANTS = [
+  {
+    name: 'The Origin',
+    desc: 'The first cut. Where the brand voice was found.',
+    url:  'https://jyo14.github.io/Blaziken-AI-webpage/'
+  },
+  {
+    name: 'The Iteration',
+    desc: 'Refinements on the original — sharper type, tighter rhythm.',
+    url:  'https://jyo14.github.io/Blaziken-AI-webpage-2/'
+  },
+  {
+    name: 'The Foundation',
+    desc: 'Where the system started to crystallise into a real layout.',
+    url:  'https://jyo14.github.io/blaziken-v3/'
+  },
+  {
+    name: 'The Studio',
+    desc: 'Editorial restraint. Big type, quiet motion, intent over noise.',
+    url:  'https://jyo14.github.io/blaziken-v4/'
+  },
+  {
+    name: 'The Institute',
+    desc: 'Kunumi-inspired. Pastel particles, scientific minimalism, hover-words.',
+    url:  'https://jyo14.github.io/blaziken-v5/'
+  },
+  {
+    name: 'The Showcase',
+    desc: 'Noomo-inspired. Chrome forms, tunnel transitions, full agency theatrics.',
+    url:  'https://jyo14.github.io/blaziken-v5/noomo.html'
+  },
+];
+
+// ── Day-of-week rotation (deterministic) ────────────
+function todayIndex() {
+  // 0 = Sunday, 1 = Monday, ..., 6 = Saturday → mod 6
+  return new Date().getDay() % VARIANTS.length;
+}
+
+// ── Render today's pick ─────────────────────────────
+const idx = todayIndex();
+const picked = VARIANTS[idx];
+const dayName = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
+
+document.getElementById('todayDay').textContent  = dayName.toUpperCase();
+document.getElementById('todayIndex').textContent = `${String(idx+1).padStart(2,'0')} / 06`;
+document.getElementById('todayName').textContent = picked.name;
+document.getElementById('todayDesc').textContent = picked.desc;
+document.getElementById('todayLink').href        = picked.url;
+document.getElementById('hudDay').textContent    = `DAY ${idx+1} / 6`;
+
+// ── Render vault ────────────────────────────────────
+const grid = document.getElementById('vaultGrid');
+const dayLabels = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+VARIANTS.forEach((v, i) => {
+  const el = document.createElement('a');
+  el.className = 'v-card' + (i === idx ? ' is-today' : '');
+  el.href = v.url;
+  el.target = '_blank';
+  el.rel = 'noopener';
+  el.innerHTML = `
+    <div class="top">
+      <span class="day">${String(i+1).padStart(2,'0')} · ${dayLabels[i].toUpperCase()}</span>
+      <span class="badge">Today</span>
+    </div>
+    <div>
+      <div class="name">${v.name}</div>
+      <div class="desc">${v.desc}</div>
+    </div>
+    <span class="arrow">Open →</span>
+  `;
+  grid.appendChild(el);
+});
+
+// ── HUD live clock ──────────────────────────────────
+(() => {
+  const el = document.getElementById('hudClock');
+  const pad = n => String(n).padStart(2,'0');
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC').split('/').pop().replace('_',' ').toUpperCase();
+  function tick(){
+    const d = new Date();
+    el.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${tz}`;
+    setTimeout(tick, 1000);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
